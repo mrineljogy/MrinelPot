@@ -1,5 +1,4 @@
 import { useState, useEffect, type FormEvent } from "react";
-import { Sparkles } from "lucide-react";
 import DigitalRain from "@/components/DigitalRain";
 
 interface PreloaderProps {
@@ -12,8 +11,6 @@ export const Preloader = ({ onComplete }: PreloaderProps) => {
   const [visible, setVisible] = useState(true);
   const [combination, setCombination] = useState([0, 0, 0]);
   const [showLock, setShowLock] = useState(false);
-  const [showEntrance, setShowEntrance] = useState(false);
-  const [isEntering, setIsEntering] = useState(false);
   const [lockError, setLockError] = useState(false);
 
   useEffect(() => {
@@ -65,13 +62,6 @@ export const Preloader = ({ onComplete }: PreloaderProps) => {
     }
     setLockError(false);
     setShowLock(false);
-    setShowEntrance(true);
-  };
-
-  const enterPortfolio = () => {
-    if (isEntering) return;
-
-    setIsEntering(true);
     setExitAnimation(true);
     window.setTimeout(() => {
       setVisible(false);
@@ -196,30 +186,6 @@ export const Preloader = ({ onComplete }: PreloaderProps) => {
         </div>
       )}
 
-      {showEntrance && (
-        <div className={`entrance-modal ${isEntering ? "entrance-modal-leave" : ""}`} role="dialog" aria-modal="true" aria-labelledby="entrance-title">
-          <div className="entrance-network entrance-network-one" aria-hidden="true" />
-          <div className="entrance-network entrance-network-two" aria-hidden="true" />
-          <div className="entrance-grid" aria-hidden="true" />
-          <div className="entrance-purple-orbit" aria-hidden="true" />
-          <div className="entrance-modal-card">
-            <div className="entrance-signal" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <p className="entrance-eyebrow">Secure link established</p>
-            <h2 id="entrance-title">The signal is yours.</h2>
-            <p className="entrance-copy">Step into a world of ideas, systems, and pure presence.</p>
-            <button className="sparkle-button" type="button" onClick={enterPortfolio} disabled={isEntering}>
-              <span className="sparkle-button-backdrop" aria-hidden="true" />
-              <span className="sparkle-button-spark" aria-hidden="true" />
-              <Sparkles aria-hidden="true" />
-              <span>{isEntering ? "Entering..." : "Enter portfolio"}</span>
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

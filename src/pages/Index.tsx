@@ -10,6 +10,7 @@ import { Footer } from "@/components/Footer";
 import { ChatBot } from "@/components/ChatBot";
 import { SiteBackground } from "@/components/SiteBackground";
 import { Preloader } from "@/components/Preloader";
+import { CyberSpider } from "@/components/CyberSpider";
 
 const Index = () => {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -58,6 +59,8 @@ const Index = () => {
         
         <Footer />
       </div>
+
+      {isLoaded && <CyberSpider />}
 
     </div>
   );
