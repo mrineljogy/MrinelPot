@@ -4,10 +4,9 @@ import DigitalRain from "@/components/DigitalRain";
 
 interface PreloaderProps {
   onComplete?: () => void;
-  onStartAudio?: () => void;
 }
 
-export const Preloader = ({ onComplete, onStartAudio }: PreloaderProps) => {
+export const Preloader = ({ onComplete }: PreloaderProps) => {
   const [count, setCount] = useState(0);
   const [exitAnimation, setExitAnimation] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -69,11 +68,10 @@ export const Preloader = ({ onComplete, onStartAudio }: PreloaderProps) => {
     setShowEntrance(true);
   };
 
-  const enterPortfolio = (withMusic: boolean) => {
+  const enterPortfolio = () => {
     if (isEntering) return;
 
     setIsEntering(true);
-    if (withMusic) onStartAudio?.();
     setExitAnimation(true);
     window.setTimeout(() => {
       setVisible(false);
@@ -213,18 +211,12 @@ export const Preloader = ({ onComplete, onStartAudio }: PreloaderProps) => {
             <p className="entrance-eyebrow">Secure link established</p>
             <h2 id="entrance-title">The signal is yours.</h2>
             <p className="entrance-copy">Step into a world of ideas, systems, and pure presence.</p>
-            <div className="entrance-actions">
-              <button className="sparkle-button" type="button" onClick={() => enterPortfolio(true)} disabled={isEntering}>
-                <span className="sparkle-button-backdrop" aria-hidden="true" />
-                <span className="sparkle-button-spark" aria-hidden="true" />
-                <Sparkles aria-hidden="true" />
-                <span>{isEntering ? "Entering..." : "Step in with pure presence"}</span>
-              </button>
-              <button className="quiet-enter-button" type="button" onClick={() => enterPortfolio(false)} disabled={isEntering}>
-                {isEntering ? "Entering..." : "Just enter"}
-              </button>
-            </div>
-            <p className="entrance-note">First option includes music · Just enter stays silent</p>
+            <button className="sparkle-button" type="button" onClick={enterPortfolio} disabled={isEntering}>
+              <span className="sparkle-button-backdrop" aria-hidden="true" />
+              <span className="sparkle-button-spark" aria-hidden="true" />
+              <Sparkles aria-hidden="true" />
+              <span>{isEntering ? "Entering..." : "Enter portfolio"}</span>
+            </button>
           </div>
         </div>
       )}

@@ -31,6 +31,48 @@ const suggestedQuestions = [
 const getMessageText = (message: UIMessage) =>
   message.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
 
+const getInstantPortfolioReply = (question: string) => {
+  const text = question.toLowerCase();
+
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*$/.test(text)) {
+    return "Hi! I'm Mrinel's portfolio assistant. You can ask about my current work, projects, experience, skills, interests, or career direction.";
+  }
+
+  if (/(current|working on|sefpro|saint-gobain|alert system|industrial)/.test(text)) {
+    return "I'm currently an Industrial AI/ML Automation Intern at SEFPRO Saint-Gobain in Palakkad. I'm building an AI-based alert system with a chatbot and contributing to other AI/ML automation projects.";
+  }
+
+  if (/(hobb|interest|free time|outside work|crochet|craft)/.test(text)) {
+    return "Outside technology, I enjoy crochet, craft making, DIY projects, personal projects, online courses, and exploring new technologies. I enjoy creating things—through both software and creative hobbies.";
+  }
+
+  if (/(cybersecurity|cyber security|soc|threat|security career)/.test(text)) {
+    return "Cybersecurity is my long-term focus, especially SOC operations, threat detection, incident response, digital forensics, security analytics, and blue-team work. I'm currently learning SIEM concepts, Splunk, Microsoft Sentinel, threat hunting, log analysis, and detection engineering.";
+  }
+
+  if (/(skill|technology|tech stack|comfortable with)/.test(text)) {
+    return "My core skills include Python, JavaScript, SQL, React, Next.js, Node.js, Express, Power BI, Tableau, Excel, PostgreSQL, MongoDB, Firebase, Supabase, Scikit-learn, ESP32, Arduino, MQTT, and security analytics.";
+  }
+
+  if (/(experience|internship|worked|work history)/.test(text)) {
+    return "My experience includes Industrial AI/ML Automation at SEFPRO Saint-Gobain, data analytics at Camerin Health Technologies, full-stack development at Rajagiri School of Engineering & Technology, robotics at Techbyheart, cybersecurity at Zindot Innovations, and English communication coaching.";
+  }
+
+  if (/(project|cybersentinel|hydrosave|medimetrics|asl)/.test(text)) {
+    return "My projects include CyberSentinel (network threat detection), HydroSave+ (smart water management), MediMetrics (healthcare analytics), an ASL Sports League Management System, and an AI Personal Assistant for study planning.";
+  }
+
+  if (/(education|graduate|degree|college|university|cgpa)/.test(text)) {
+    return "I'm a Computer Science and Engineering graduate from Albertian Institute of Science and Technology, under KTU, with a CGPA of 7.26.";
+  }
+
+  if (/(about you|tell me about yourself|who are you|summari[sz]e)/.test(text)) {
+    return "I'm a Computer Science and Engineering graduate with experience across industrial AI/ML automation, data analytics, full-stack development, IoT, and cybersecurity projects. My long-term goal is to build meaningful systems in cybersecurity while continuing to create practical AI-powered products.";
+  }
+
+  return null;
+};
+
 const renderInlineMarkdown = (text: string) => {
   const parts: ReactNode[] = [];
   const markdownPattern = /(\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*)/g;
@@ -163,7 +205,7 @@ const UserAvatar = () => {
 export const ChatBot = () => {
   const [input, setInput] = useState('');
   const [requestTimedOut, setRequestTimedOut] = useState(false);
-  const { messages, sendMessage, status, error, clearError, stop } = useChat({
+  const { messages, sendMessage, setMessages, status, error, clearError, stop } = useChat({
     transport: chatTransport,
     messages: initialMessages,
   });
@@ -194,6 +236,25 @@ export const ChatBot = () => {
     clearError();
     setRequestTimedOut(false);
     setInput('');
+
+    const instantReply = getInstantPortfolioReply(text);
+    if (instantReply) {
+      setMessages((currentMessages) => [
+        ...currentMessages,
+        {
+          id: `user-${Date.now()}`,
+          role: 'user',
+          parts: [{ type: 'text', text }],
+        },
+        {
+          id: `portfolio-answer-${Date.now()}`,
+          role: 'assistant',
+          parts: [{ type: 'text', text: instantReply }],
+        },
+      ]);
+      return;
+    }
+
     const timeoutId = window.setTimeout(() => {
       stop();
       setRequestTimedOut(true);
