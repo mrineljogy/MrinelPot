@@ -197,7 +197,7 @@ export const ChatBot = () => {
     const timeoutId = window.setTimeout(() => {
       stop();
       setRequestTimedOut(true);
-    }, 45_000);
+    }, 22_000);
 
     try {
       await sendMessage({ text });

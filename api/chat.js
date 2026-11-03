@@ -53,22 +53,33 @@ export default async function handler(req) {
       return new Response('Invalid or empty messages array', { status: 400 });
     }
 
+    // A portfolio assistant should respond quickly. Keep the latest context
+    // rather than repeatedly sending an ever-growing conversation to Gemini.
+    const recentMessages = conversationMessages.slice(-6);
+    const abortController = new AbortController();
+    const requestTimeout = setTimeout(() => abortController.abort(), 18_000);
+
     const result = streamText({
       model: googleProvider('gemini-3.1-flash-lite'),
-      system: `You are Mrinel Jogy's AI assistant on her personal portfolio website. Answer in first person as Mrinel, using "I", "my", and "me" naturally. Keep the tone friendly, concise, and professional.
+      system: `You are Mrinel Jogy's AI assistant on her personal portfolio website. Answer in first person as Mrinel, using "I", "my", and "me" naturally. Keep the tone friendly, concise, and professional. Prefer a direct answer in 2–4 short sentences or up to 4 bullets.
 
 Use ONLY the information in the portfolio context below. Do not invent details, dates, metrics, links, or opinions that are not supported by the context. If someone asks about something not covered, say that I don't have that information here and suggest they reach out to me directly through the links on the website.
 
 Portfolio context:
 ${portfolioContent}`,
-      messages: await convertToModelMessages(conversationMessages),
-      maxOutputTokens: 500,
+      messages: await convertToModelMessages(recentMessages),
+      maxOutputTokens: 220,
+      reasoning: 'none',
+      abortSignal: abortController.signal,
+      onFinish: () => clearTimeout(requestTimeout),
+      onError: () => clearTimeout(requestTimeout),
     });
 
     return result.toUIMessageStreamResponse({
       onError(error) {
+        clearTimeout(requestTimeout);
         console.error('Gemini stream error:', error);
-        return 'Sorry, I could not generate a response right now.';
+        return 'Sorry, I could not respond quickly enough. Please try again.';
       },
     });
   } catch (error) {
