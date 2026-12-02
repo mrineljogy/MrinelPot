@@ -3,5 +3,6 @@ export const navigation = [
   { name: "About", href: "#about" },
   { name: "Projects", href: "#projects" },
   { name: "Skills", href: "#skills" },
+  { name: "Cyber Arc", href: "#games" },
   { name: "Contact", href: "#contact" },
 ];

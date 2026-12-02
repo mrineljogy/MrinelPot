@@ -5,15 +5,27 @@ import { About } from "@/components/About";
 import { Skills } from "@/components/Skills";
 import { Experience } from "@/components/Experience";
 import { Projects } from "@/components/Projects";
+import { Games } from "@/components/Games";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ChatBot } from "@/components/ChatBot";
 import { SiteBackground } from "@/components/SiteBackground";
 import { Preloader } from "@/components/Preloader";
-import { CyberSpider } from "@/components/CyberSpider";
+import { CrowdEnding } from "@/components/CrowdEnding";
+import { playPortfolioSound } from "@/lib/portfolio-sounds";
 
 const Index = () => {
   const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const playClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest("[data-sound-effect='lock']")) return;
+      if (event.target.closest("button:not(:disabled), a[href], [role='button'], [role='tab']")) playPortfolioSound("click");
+    };
+    document.addEventListener("click", playClick);
+    return () => document.removeEventListener("click", playClick);
+  }, []);
 
   useEffect(() => {
     // Hide scrollbar and prevent scroll during preloader loading phase
@@ -54,13 +66,13 @@ const Index = () => {
           <Experience />
           <Projects />
           <Skills />
+          <Games />
           <Contact />
         </main>
         
         <Footer />
+        <CrowdEnding />
       </div>
-
-      {isLoaded && <CyberSpider />}
 
     </div>
   );

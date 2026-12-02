@@ -1,6 +1,7 @@
 import { Github, Linkedin, FileText } from "lucide-react";
 import { hero } from "@/content/hero";
 import { ButtonGlow } from "@/components/ButtonGlow";
+import { TextRoll } from "@/components/TextRoll";
 
 interface HeroProps {
   isLoaded?: boolean;
@@ -30,10 +31,10 @@ export const Hero = ({ isLoaded = true }: HeroProps) => {
             <div className="space-y-2">
               <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] font-serif font-light tracking-tight leading-none text-foreground flex flex-col sm:flex-row justify-center items-center sm:gap-6">
                 <span className="relative overflow-hidden block animate-slide-reveal reveal-delay-2">
-                  <span>{hero.firstName.toUpperCase()}</span>
+                  <TextRoll text={hero.firstName.toUpperCase()} />
                 </span>
                 <span className="relative overflow-hidden block animate-slide-reveal reveal-delay-3 italic text-foreground/80 font-serif">
-                  <span>{hero.lastName.toUpperCase()}</span>
+                  <TextRoll text={hero.lastName.toUpperCase()} />
                 </span>
               </h1>
             </div>

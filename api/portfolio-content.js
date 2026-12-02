@@ -31,6 +31,7 @@ I am Mrinel Jogy, a Computer Science and Engineering graduate (B.Tech, KTU, CGPA
 - **AI Personal Assistant:** Conversational AI assistant (Python, JavaScript, LLM API integration, prompt engineering) for personalised study planning, with an automated roadmap generator adopted by 15+ beta testers.
 
 # Education
+- Schooling: Navy Children School (NCS), Kochi.
 - B.Tech in Computer Science and Engineering, Albertian Institute of Science and Technology (KTU), CGPA 7.26, 2022-2026.
 - Certifications: AI for Cybersecurity (Udemy), Generative AI and Applications (Coursera), Core Full Stack Internship Program (RSET).
 

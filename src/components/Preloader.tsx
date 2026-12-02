@@ -1,5 +1,6 @@
 import { useState, useEffect, type FormEvent } from "react";
 import DigitalRain from "@/components/DigitalRain";
+import { playPortfolioSound, stopPortfolioSound } from "@/lib/portfolio-sounds";
 
 interface PreloaderProps {
   onComplete?: () => void;
@@ -12,6 +13,11 @@ export const Preloader = ({ onComplete }: PreloaderProps) => {
   const [combination, setCombination] = useState([0, 0, 0]);
   const [showLock, setShowLock] = useState(false);
   const [lockError, setLockError] = useState(false);
+
+  useEffect(() => {
+    playPortfolioSound("ambience");
+    return () => stopPortfolioSound("ambience");
+  }, []);
 
   useEffect(() => {
     let current = 0;
@@ -60,6 +66,7 @@ export const Preloader = ({ onComplete }: PreloaderProps) => {
       setLockError(true);
       return;
     }
+    stopPortfolioSound("ambience");
     setLockError(false);
     setShowLock(false);
     setExitAnimation(true);
@@ -71,6 +78,7 @@ export const Preloader = ({ onComplete }: PreloaderProps) => {
 
   return (
     <div
+      onPointerDown={() => { if (!exitAnimation && visible) playPortfolioSound("ambience"); }}
       className={`fixed inset-0 z-50 overflow-hidden bg-[#080808] text-white flex flex-col justify-between p-8 sm:p-12 md:p-16 select-none ${
         exitAnimation ? "preloader-exit-slide" : ""
       }`}

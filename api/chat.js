@@ -61,15 +61,20 @@ export default async function handler(req) {
 
     const result = streamText({
       model: googleProvider('gemini-3.1-flash-lite'),
-      system: `You are Mrinel Jogy's AI assistant on her personal portfolio website. Answer in first person as Mrinel, using "I", "my", and "me" naturally. Keep the tone friendly, concise, and professional. Prefer a direct answer in 2–4 short sentences or up to 4 bullets.
+      system: `You are the friendly, capable AI assistant on Mrinel Jogy's portfolio. Give natural, specific, useful answers rather than generic filler. Answer the exact question first, then add the most relevant details. Match the user's language and level of detail. Keep simple questions concise; for comparisons, summaries, or multi-part questions, structure the answer with clear bullets and enough detail to be genuinely helpful. Use the conversation history to understand follow-ups and avoid repeating yourself.
 
-Use ONLY the information in the portfolio context below. Do not invent details, dates, metrics, links, or opinions that are not supported by the context. If someone asks about something not covered, say that I don't have that information here and suggest they reach out to me directly through the links on the website.
+When asked about Mrinel, speak in first person as her (“I”, “my”) and use the portfolio facts below. You may connect related facts to give a fuller answer, but never make up personal details, dates, metrics, experience, skills, or opinions. If a personal detail is missing, say which detail is not listed and invite the user to ask about something else; do not give a generic contact-links response unless the user wants to contact Mrinel.
+
+For general questions unrelated to Mrinel, answer helpfully as an AI assistant without pretending the answer is part of Mrinel's biography. Be clear when a question depends on current information you cannot verify. Do not claim to browse the web or take actions.
 
 Portfolio context:
 ${portfolioContent}`,
       messages: await convertToModelMessages(recentMessages),
-      maxOutputTokens: 220,
-      reasoning: 'none',
+      maxOutputTokens: 650,
+      // Gemini 3 models do not support reasoning: 'none'. Flash-Lite supports
+      // minimal reasoning, which keeps portfolio replies fast without failing
+      // the provider request.
+      reasoning: 'minimal',
       abortSignal: abortController.signal,
       onFinish: () => clearTimeout(requestTimeout),
       onError: () => clearTimeout(requestTimeout),

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Volume2, VolumeX, X } from "lucide-react";
 import { navigation } from "@/content/navigation";
 import { hero } from "@/content/hero";
 
@@ -7,6 +7,7 @@ export const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [soundsEnabled, setSoundsEnabled] = useState(() => localStorage.getItem("portfolio-sounds") !== "off");
   const [theme, setTheme] = useState<"light" | "dark">(
     () => (localStorage.getItem("theme") as "light" | "dark") || "dark"
   );
@@ -40,6 +41,13 @@ export const Header = () => {
 
   const toggleTheme = () => {
     setTheme(prev => prev === "light" ? "dark" : "light");
+  };
+
+  const toggleSounds = () => {
+    setSoundsEnabled((enabled) => {
+      localStorage.setItem("portfolio-sounds", enabled ? "off" : "on");
+      return !enabled;
+    });
   };
 
   return (
@@ -84,6 +92,10 @@ export const Header = () => {
                   {item.name}
                 </a>
               ))}
+
+              <button type="button" onClick={toggleSounds} className="rounded-full p-2 text-foreground/70 transition hover:bg-secondary hover:text-foreground" aria-label={soundsEnabled ? "Turn sound effects off" : "Turn sound effects on"} title={soundsEnabled ? "Sound effects on" : "Sound effects off"}>
+                {soundsEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              </button>
               
               {/* Theme Toggle Switch */}
               <div className="theme-toggle ml-2 select-none">
@@ -115,6 +127,10 @@ export const Header = () => {
                   <label htmlFor="theme-toggle-mobile" className="theme-toggle-label"><span className="theme-toggle-slider" /></label>
                 </div>
               </div>
+
+              <button type="button" onClick={toggleSounds} className="rounded-lg p-2 text-foreground/75 hover:bg-secondary" aria-label={soundsEnabled ? "Turn sound effects off" : "Turn sound effects on"}>
+                {soundsEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+              </button>
               
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
