@@ -6,7 +6,10 @@ export const config = {
   runtime: 'edge',
 };
 
-const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+const apiKey =
+  typeof process !== 'undefined'
+    ? process.env.GEMINI_API_KEY ?? process.env.GOOGLE_GENERATIVE_AI_API_KEY
+    : undefined;
 
 // Force initialization of the core Google SDK Provider instance
 const googleProvider = createGoogleGenerativeAI({
@@ -56,11 +59,11 @@ export default async function handler(req) {
     // A portfolio assistant should respond quickly. Keep the latest context
     // rather than repeatedly sending an ever-growing conversation to Gemini.
     const recentMessages = conversationMessages.slice(-6);
-    const abortController = new AbortController();
-    const requestTimeout = setTimeout(() => abortController.abort(), 18_000);
-
     const result = streamText({
-      model: googleProvider('gemini-3.1-flash-lite'),
+      // Match the model used by the working reference chatbot. Flash Lite is
+      // sufficient for portfolio questions and avoids the extra thinking
+      // configuration that was delaying or stalling responses.
+      model: googleProvider('gemini-2.5-flash-lite'),
       system: `You are the friendly, capable AI assistant on Mrinel Jogy's portfolio. Give natural, specific, useful answers rather than generic filler. Answer the exact question first, then add the most relevant details. Match the user's language and level of detail. Keep simple questions concise; for comparisons, summaries, or multi-part questions, structure the answer with clear bullets and enough detail to be genuinely helpful. Use the conversation history to understand follow-ups and avoid repeating yourself.
 
 When asked about Mrinel, speak in first person as her (“I”, “my”) and use the portfolio facts below. You may connect related facts to give a fuller answer, but never make up personal details, dates, metrics, experience, skills, or opinions. If a personal detail is missing, say which detail is not listed and invite the user to ask about something else; do not give a generic contact-links response unless the user wants to contact Mrinel.
@@ -70,19 +73,11 @@ For general questions unrelated to Mrinel, answer helpfully as an AI assistant w
 Portfolio context:
 ${portfolioContent}`,
       messages: await convertToModelMessages(recentMessages),
-      maxOutputTokens: 650,
-      // Gemini 3 models do not support reasoning: 'none'. Flash-Lite supports
-      // minimal reasoning, which keeps portfolio replies fast without failing
-      // the provider request.
-      reasoning: 'minimal',
-      abortSignal: abortController.signal,
-      onFinish: () => clearTimeout(requestTimeout),
-      onError: () => clearTimeout(requestTimeout),
+      maxOutputTokens: 500,
     });
 
     return result.toUIMessageStreamResponse({
       onError(error) {
-        clearTimeout(requestTimeout);
         console.error('Gemini stream error:', error);
         return 'Sorry, I could not respond quickly enough. Please try again.';
       },
