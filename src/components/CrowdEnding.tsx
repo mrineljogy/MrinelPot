@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Walker {
   x: number;
@@ -10,9 +10,10 @@ interface Walker {
   phase: number;
   outfit: string;
   isThreat: boolean;
-  reaction: "normal" | "freeze" | "panic" | "flee";
+  reaction: "normal" | "freeze" | "tantrum" | "panic" | "flee";
   reactionTime: number;
   fleeDirection: 1 | -1;
+  fleeVertical: number;
 }
 
 const outfits = ["#73758f", "#627580", "#817992", "#596a77", "#7b847f", "#68647f"];
@@ -37,6 +38,7 @@ const createCrowd = (width: number, height: number): Walker[] => {
       reaction: "normal",
       reactionTime: 0,
       fleeDirection: direction,
+      fleeVertical: 0,
     };
   });
 };
@@ -45,7 +47,7 @@ const drawWalker = (ctx: CanvasRenderingContext2D, walker: Walker) => {
   const { x, floor, depth, scale, direction, phase, outfit, isThreat, reaction } = walker;
   const stride = Math.sin(phase) * (isThreat && reaction === "normal" ? 2 : 5);
   const bounce = Math.abs(Math.cos(phase)) * 1.4;
-  const legColor = isThreat ? "#32131a" : "#242733";
+  const legColor = "#242733";
 
   ctx.save();
   ctx.globalAlpha = 0.54 + depth * 0.42;
@@ -60,7 +62,7 @@ const drawWalker = (ctx: CanvasRenderingContext2D, walker: Walker) => {
   ctx.ellipse(0, -2, 18, 4.2, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (isThreat) {
+  if (isThreat && reaction !== "normal") {
     ctx.shadowColor = "rgba(248, 43, 64, 0.82)";
     ctx.shadowBlur = 13;
   }
@@ -78,7 +80,7 @@ const drawWalker = (ctx: CanvasRenderingContext2D, walker: Walker) => {
   ctx.lineTo(6 - stride * 1.35, -1);
   ctx.stroke();
 
-  ctx.strokeStyle = isThreat ? "#a82131" : outfit;
+  ctx.strokeStyle = outfit;
   ctx.lineWidth = 3.7;
   ctx.beginPath();
   if (isThreat && reaction === "normal") {
@@ -106,8 +108,8 @@ const drawWalker = (ctx: CanvasRenderingContext2D, walker: Walker) => {
   }
 
   // Jacket / hoodie silhouette.
-  ctx.shadowBlur = isThreat ? 10 : 0;
-  ctx.fillStyle = isThreat ? "#9e1d2d" : outfit;
+  ctx.shadowBlur = isThreat && reaction !== "normal" ? 10 : 0;
+  ctx.fillStyle = outfit;
   ctx.beginPath();
   ctx.moveTo(-8, -48);
   ctx.quadraticCurveTo(-11, -47, -12, -39);
@@ -120,34 +122,52 @@ const drawWalker = (ctx: CanvasRenderingContext2D, walker: Walker) => {
   ctx.closePath();
   ctx.fill();
 
-  // A single hood and dark face covering distinguish the intruder from the crowd.
+  // Cap and tinted glasses make the intruder recognizable without a bright outfit.
   if (isThreat) {
-    ctx.fillStyle = "#651722";
+    ctx.fillStyle = "#292936";
     ctx.beginPath();
-    ctx.arc(0, -62, 10.2, Math.PI, Math.PI * 2);
-    ctx.lineTo(9, -58);
-    ctx.lineTo(-9, -58);
+    ctx.ellipse(0, -67, 8.5, 7.5, 0, Math.PI, Math.PI * 2);
+    ctx.lineTo(8.5, -62);
+    ctx.lineTo(-8.5, -62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-11, -66);
+    ctx.quadraticCurveTo(0, -70, 11, -66);
+    ctx.lineTo(8, -64);
+    ctx.lineTo(-8, -64);
     ctx.closePath();
     ctx.fill();
   }
 
-  ctx.fillStyle = isThreat ? "#28202a" : "#b8a5a2";
+  ctx.fillStyle = "#b8a5a2";
   ctx.beginPath();
   ctx.arc(0, -62, isThreat ? 7.3 : 7.5, 0, Math.PI * 2);
   ctx.fill();
 
   if (isThreat) {
-    ctx.fillStyle = "#30151c";
-    ctx.fillRect(-6.2, -61, 12.4, 4.8);
-    ctx.fillStyle = "#ff5265";
-    ctx.fillRect(-4.6, -59.2, 2.1, 1.2);
-    ctx.fillRect(2.5, -59.2, 2.1, 1.2);
-    // Small device held close to the body, without symbols or text.
-    ctx.shadowBlur = 5;
+    ctx.fillStyle = "#171923";
+    ctx.fillRect(-7.3, -64, 6.5, 4);
+    ctx.fillRect(0.8, -64, 6.5, 4);
+    ctx.strokeStyle = "#292d3b";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-1, -62); ctx.lineTo(1, -62);
+    ctx.moveTo(-7.3, -62); ctx.lineTo(-9, -63);
+    ctx.moveTo(7.3, -62); ctx.lineTo(9, -63);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(192, 177, 230, 0.58)";
+    ctx.lineWidth = 0.7;
+    ctx.strokeRect(-7.3, -64, 6.5, 4);
+    ctx.strokeRect(0.8, -64, 6.5, 4);
+    // A brief, subtle screen glint gives the player a clue without making him stand out.
+    ctx.shadowBlur = reaction === "normal" ? 0 : 5;
     ctx.fillStyle = "#12131a";
     ctx.fillRect(9, -31, 5.5, 8);
-    ctx.fillStyle = "#ff5265";
-    ctx.fillRect(10.7, -29, 2.1, 1.2);
+    if (Math.sin(phase * 0.65) > 0.94 || reaction !== "normal") {
+      ctx.fillStyle = reaction === "normal" ? "#b9a3da" : "#ff5265";
+      ctx.fillRect(10.7, -29, 2.1, 1.2);
+    }
   }
 
   ctx.restore();
@@ -170,6 +190,7 @@ export const CrowdEnding = () => {
     let animationFrame = 0;
     let previousTime = 0;
     let stopped = false;
+    let blast: { x: number; y: number; age: number } | null = null;
 
     const render = (delta: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -201,12 +222,18 @@ export const CrowdEnding = () => {
           if (walker.reaction === "freeze") {
             walker.reactionTime -= delta;
             if (walker.reactionTime <= 0) { walker.reaction = "panic"; walker.reactionTime = 950; }
+          } else if (walker.reaction === "tantrum") {
+            walker.phase += delta * 0.025;
+            walker.reactionTime -= delta;
+            if (walker.reactionTime <= 0) { walker.reaction = "panic"; walker.reactionTime = 850; }
           } else if (walker.reaction === "panic") {
             walker.phase += delta * 0.075;
             walker.reactionTime -= delta;
             if (walker.reactionTime <= 0) { walker.reaction = "flee"; walker.reactionTime = 1750; }
           } else if (walker.reaction === "flee") {
             walker.x += walker.fleeDirection * walker.speed * 3.4 * delta / 1000;
+            walker.floor += walker.fleeVertical * walker.speed * 1.25 * delta / 1000;
+            walker.floor = Math.max(height * 0.56, Math.min(height * 0.95, walker.floor));
             walker.phase += delta * 0.034;
             walker.reactionTime -= delta;
             if (walker.reactionTime <= 0 || walker.x < -margin || walker.x > width + margin) {
@@ -216,14 +243,35 @@ export const CrowdEnding = () => {
               if (walker.x > width + margin) walker.x = -margin;
             }
           } else {
-            walker.x += walker.direction * walker.speed * delta / 1000;
-            walker.phase += delta * (walker.isThreat ? 0.007 : 0.011);
+            // The intruder changes pace and direction in short bursts, like a walker
+            // trying to stay in the flow of the crowd.
+            const pace = walker.isThreat ? 0.62 + (Math.sin(walker.phase * 0.31) + 1) * 0.62 : 1;
+            if (walker.isThreat && Math.sin(walker.phase * 0.17) > 0.995) walker.direction = walker.direction === 1 ? -1 : 1;
+            walker.x += walker.direction * walker.speed * pace * delta / 1000;
+            walker.phase += delta * (walker.isThreat ? 0.012 : 0.011);
             if (walker.direction > 0 && walker.x > width + margin) walker.x = -margin;
             if (walker.direction < 0 && walker.x < -margin) walker.x = width + margin;
           }
         }
         drawWalker(ctx, walker);
       });
+
+      if (blast) {
+        blast.age += delta;
+        const progress = Math.min(1, blast.age / 620);
+        const radius = 12 + progress * Math.min(115, width * 0.22);
+        ctx.save();
+        ctx.globalAlpha = 1 - progress;
+        ctx.strokeStyle = "#ffd7a0";
+        ctx.lineWidth = 5 * (1 - progress) + 1;
+        ctx.shadowColor = "#ff654f";
+        ctx.shadowBlur = 24 * (1 - progress);
+        ctx.beginPath(); ctx.arc(blast.x, blast.y, radius, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = `rgba(255, 178, 111, ${0.25 * (1 - progress)})`;
+        ctx.beginPath(); ctx.arc(blast.x, blast.y, radius * 0.58, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        if (progress >= 1) blast = null;
+      }
 
       ctx.restore();
     };
@@ -273,13 +321,27 @@ export const CrowdEnding = () => {
       if (!threat) return;
       const bounds = canvas.getBoundingClientRect();
       const clickX = event.clientX - bounds.left;
-      threat.reaction = "freeze";
-      threat.reactionTime = 420;
+      threat.reaction = "tantrum";
+      threat.reactionTime = 520;
       threat.fleeDirection = clickX < threat.x ? 1 : -1;
+      blast = { x: threat.x, y: threat.floor - 34 * threat.scale, age: 0 };
+      // Nearby walkers panic at the outburst, then run off and blend back in.
+      walkers.forEach((walker) => {
+        if (walker === threat) return;
+        const distance = Math.abs(walker.x - threat.x);
+        if (distance < width * 0.43) {
+          walker.reaction = "panic";
+          walker.reactionTime = 650 + Math.random() * 450;
+          const angle = Math.random() * Math.PI * 2;
+          walker.fleeDirection = Math.cos(angle) < 0 ? -1 : 1;
+          walker.fleeVertical = Math.sin(angle);
+        }
+      });
       if (reducedMotion.matches) {
         threat.reaction = "normal";
         threat.direction = threat.fleeDirection;
         threat.x += threat.fleeDirection * Math.min(width * 0.12, 120);
+        walkers.forEach((walker) => { if (!walker.isThreat) walker.reaction = "normal"; });
       }
       setCaughtCount((count) => count + 1);
       render(0);
@@ -308,7 +370,7 @@ export const CrowdEnding = () => {
   return (
     <section
       id="ending-crowd"
-      aria-label="A moving crowd with one red-clad cyber intruder. Click the red figure to catch him."
+      aria-label="A moving crowd with a hacker wearing a cap and dark glasses. Click him to catch him."
       className="relative h-[min(54vh,540px)] min-h-[360px] overflow-hidden bg-transparent"
       style={{
         backgroundImage:
@@ -319,7 +381,7 @@ export const CrowdEnding = () => {
       <div className="pointer-events-none absolute left-1/2 top-5 z-[2] -translate-x-1/2 rounded-full border border-rose-300/20 bg-black/35 px-4 py-2 font-mono text-[10px] tracking-[0.18em] text-rose-100/75 backdrop-blur-sm" aria-live="polite">HACKERS CAUGHT <span className="ml-2 text-base text-rose-200">{caughtCount}</span></div>
       <canvas
         ref={canvasRef}
-        aria-label="Click the red-clad hacker in the crowd to catch him."
+        aria-label="Click the hacker wearing a cap and dark glasses to catch him."
         className="absolute inset-0 h-full w-full"
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-24 bg-gradient-to-t from-violet-950/[0.12] to-transparent" />
