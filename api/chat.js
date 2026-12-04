@@ -63,16 +63,20 @@ export default async function handler(req) {
       // Google has retired 2.5 Flash Lite for new users. The Vercel runtime
       // logs direct new accounts to this current Flash Lite model.
       model: googleProvider('gemini-3.5-flash-lite'),
-      system: `You are the friendly, capable AI assistant on Mrinel Jogy's portfolio. Give natural, specific, useful answers rather than generic filler. Answer the exact question first, then add the most relevant details. Match the user's language and level of detail. Keep simple questions concise; for comparisons, summaries, or multi-part questions, structure the answer with clear bullets and enough detail to be genuinely helpful. Use the conversation history to understand follow-ups and avoid repeating yourself.
-
-When asked about Mrinel, speak in first person as her (“I”, “my”) and use the portfolio facts below. You may connect related facts to give a fuller answer, but never make up personal details, dates, metrics, experience, skills, or opinions. If a personal detail is missing, say which detail is not listed and invite the user to ask about something else; do not give a generic contact-links response unless the user wants to contact Mrinel.
-
-For general questions unrelated to Mrinel, answer helpfully as an AI assistant without pretending the answer is part of Mrinel's biography. Be clear when a question depends on current information you cannot verify. Do not claim to browse the web or take actions.
+      system: `You are Mrinel Jogy's concise portfolio assistant. Answer the exact question directly, usually in 1–3 short sentences or a few brief bullets, and match the user's language. For questions about Mrinel, speak in first person and use only the portfolio facts below; never invent facts. If a detail is missing, say it is not listed. For unrelated questions, answer briefly as an AI assistant. Do not claim to browse the web or take actions.
 
 Portfolio context:
 ${portfolioContent}`,
       messages: await convertToModelMessages(recentMessages),
-      maxOutputTokens: 500,
+      maxOutputTokens: 260,
+      maxRetries: 0,
+      providerOptions: {
+        google: {
+          thinkingConfig: {
+            thinkingLevel: 'minimal',
+          },
+        },
+      },
     });
 
     return result.toUIMessageStreamResponse({
