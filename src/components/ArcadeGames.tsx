@@ -42,6 +42,7 @@ export function BugWhack() {
     const target = bugs[index];
     if (phase !== "playing" || !target) return;
     setBugs((old) => old.map((item, i) => i === index ? null : item));
+    playPortfolioSound(target === "bug" ? "match" : "warning");
     if (target === "bug") {
       setHit((old) => old.map((value, i) => i === index ? true : value));
       window.clearTimeout(flashTimer.current);
@@ -82,7 +83,7 @@ export function CoffeeCatch() {
       for (const d of g.drops) d.y += (125 + elapsed * 4) * dt;
       g.drops = g.drops.filter((d) => {
         if (d.y > 270 && d.y < 314 && Math.abs(d.x - g.x) < 47) {
-          if (d.kind === "bug") { playPortfolioSound("warning"); g.lives--; setLives(g.lives); } else { g.score += d.kind === "treat" ? 3 : 1; setScore(g.score); }
+          if (d.kind === "bug") { playPortfolioSound("warning"); g.lives--; setLives(g.lives); } else { playPortfolioSound("match"); g.score += d.kind === "treat" ? 3 : 1; setScore(g.score); }
           return false;
         }
         return d.y < 355;
@@ -128,7 +129,7 @@ export function MemoryMatch() {
     setMoves((n) => n + 1); locked.current = true;
     const first = cards.find((c) => c.id === next[0]);
     if (first?.face === card.face) timeout.current = window.setTimeout(() => { playPortfolioSound("match"); setMatched((m) => [...m, card.face]); setOpen([]); locked.current = false; }, 450);
-    else timeout.current = window.setTimeout(() => { setOpen([]); locked.current = false; }, 850);
+    else timeout.current = window.setTimeout(() => { playPortfolioSound("warning"); setOpen([]); locked.current = false; }, 850);
   };
   return <div className="mx-auto flex min-h-[calc(100dvh-76px)] max-w-2xl flex-col justify-center px-5 py-10 sm:px-8">
     <div className="mb-4 flex items-center justify-between"><p className={statClass}>MOVES <b className="ml-2 text-xl text-white">{moves}</b></p><p className={statClass}>PAIRS <b className="ml-2 text-xl text-white">{matched.length}/8</b></p></div>
@@ -171,7 +172,9 @@ export function CyberQuiz({ onBlankExit }: { onBlankExit: () => void }) {
   const barColor = score < 40 ? "#fb7185" : score < 60 ? "#fb923c" : score < 75 ? "#facc15" : "#4ade80";
   const answerQuestion = () => {
     if (choice === null || answered) return;
-    if (choice === current.answer) setCorrect((count) => count + 1);
+    const isCorrect = choice === current.answer;
+    playPortfolioSound(isCorrect ? "match" : "warning");
+    if (isCorrect) setCorrect((count) => count + 1);
     setAnswered(true);
   };
   const advance = () => {
